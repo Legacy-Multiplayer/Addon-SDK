@@ -27,7 +27,10 @@ function(legacy_plugin NAME)
     file(GENERATE OUTPUT "${codegen_dir}/${NAME}.sources" CONTENT "${sources}")
     file(GENERATE OUTPUT "${codegen_dir}/${NAME}.arguments" CONTENT "-I$<JOIN:$<TARGET_PROPERTY:${NAME},INCLUDE_DIRECTORIES>,\n-I>\n-D$<JOIN:$<TARGET_PROPERTY:${NAME},COMPILE_DEFINITIONS>,\n-D>\n")
     if(SDK_GENERATE_LUA)
-        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        set(Python3_FIND_STRATEGY LOCATION)
+        set(Python3_FIND_REGISTRY LAST)
+        set(Python3_FIND_UNVERSIONED_NAMES FIRST)
+        find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
         add_custom_target(${NAME}-lua ALL
             COMMAND "${Python3_EXECUTABLE}" "${sdk_tools}/generate_lua.py"
                 --target "${NAME}" --sources "${codegen_dir}/${NAME}.sources"

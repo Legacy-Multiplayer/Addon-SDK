@@ -18,7 +18,7 @@ The generator obtains names, parameters and return types from Clang's parsed C++
 types. It does not load the addon or run `OnLoad`. There is no second handwritten
 Lua signature to maintain. Descriptions and examples are not required.
 
-Install the build-only dependency with
+Use Python 3.10 or newer. Install the build-only dependency with
 `python -m pip install -r SDK/tools/requirements.txt` from a consumer project.
 Windows also needs Visual Studio C++ tools and compatible LLVM headers/runtime;
 set `LIBCLANG_FILE` to a newer `libclang.dll` when using a recent MSVC toolset.
