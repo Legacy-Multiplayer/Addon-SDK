@@ -208,8 +208,8 @@ def main():
         arguments = [value.replace(args.relocate_from, str(Path.cwd())) for value in arguments]
     text, signatures = generate(sources, arguments, overrides)
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / (args.target + '.d.lua')).write_text(text, encoding='utf-8')
-    (args.output / (args.target + '.api.json')).write_text(json.dumps({'schema': 1, 'functions': signatures}, indent=2) + '\n', encoding='utf-8')
+    (args.output / (args.target + '.d.lua')).write_text(text, encoding='utf-8', newline='\n')
+    (args.output / (args.target + '.api.json')).write_text(json.dumps({'schema': 1, 'functions': signatures}, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(f'{args.target}: generated {len(signatures)} Lua signatures')
 
 

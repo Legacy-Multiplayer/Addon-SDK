@@ -17,6 +17,8 @@ class ReleaseChecks(unittest.TestCase):
             (root / 'lmp-package.json').write_text(json.dumps({'repository': 'someone/Example', 'name': 'Example'}))
             (definitions / 'Example.d.lua').write_text('---@meta\nfunction example() end\n')
             for platform, extension in [('windows-x86', '.dll'), ('linux-x86', '.so')]:
+                newline = '\r\n' if platform == 'windows-x86' else '\n'
+                (definitions / 'Example.d.lua').write_bytes(('---@meta\nfunction example() end\n').replace('\n', newline).encode())
                 with zipfile.ZipFile(output / f'Example-{platform}.zip', 'w') as archive:
                     archive.writestr('Example' + extension, b'fixture-not-a-real-binary')
                     archive.writestr('examples/main.lua', 'print("example")')

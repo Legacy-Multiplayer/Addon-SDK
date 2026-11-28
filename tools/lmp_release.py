@@ -25,7 +25,7 @@ def package(root, output, platform, definitions):
     definition = next(iter(definitions.glob(f'**/{name}.d.lua')), None)
     if definition is None:
         raise ValueError('Generated Lua definitions are missing; build with SDK_GENERATE_LUA=ON')
-    data = definition.read_bytes()
+    data = definition.read_bytes().replace(b'\r\n', b'\n')
     entry = 'definitions/' + name + '.d.lua'
     if archive.suffix == '.zip':
         with zipfile.ZipFile(archive) as source:
