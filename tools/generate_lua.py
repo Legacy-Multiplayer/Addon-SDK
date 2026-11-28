@@ -75,7 +75,14 @@ def lua_type(spelling):
 
 def platform_arguments():
     if sys.platform != 'win32':
-        return ['-m32']
+        # The Python libclang wheel contains the library but no Clang resource
+        # headers. Use the native toolchain's builtin headers (stdbool/stddef/
+        # stdarg) alongside Clang's normal C++ and system-header discovery.
+        compiler = os.environ.get('CXX', 'g++')
+        builtin = subprocess.check_output([compiler, '-m32', '-print-file-name=include'], text=True).strip()
+        if not (Path(builtin) / 'stdbool.h').is_file():
+            raise RuntimeError('Cannot locate native compiler headers; install g++-multilib or set CXX')
+        return ['-m32', '-isystem', builtin]
     args = ['--target=i686-pc-windows-msvc', '-fms-extensions', '-fms-compatibility', '-fms-compatibility-version=19.40']
     installer = Path(os.environ.get('ProgramFiles(x86)', 'C:/Program Files (x86)')) / 'Microsoft Visual Studio/Installer/vswhere.exe'
     result = subprocess.check_output([str(installer), '-latest', '-products', '*', '-property', 'installationPath'], text=True).strip()
