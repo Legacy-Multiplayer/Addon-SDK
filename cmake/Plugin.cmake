@@ -13,4 +13,27 @@ function(legacy_plugin NAME)
     else()
         target_compile_options(${NAME} PRIVATE -Wall -Wextra -fvisibility=hidden)
     endif()
+
+    option(SDK_GENERATE_LUA "Generate LuaLS definitions for addon targets" ON)
+    set(codegen_dir "${CMAKE_CURRENT_BINARY_DIR}/lua/$<CONFIG>")
+    set(sdk_tools "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools")
+    set(sources "")
+    foreach(source IN LISTS ARGN)
+        if(source MATCHES "\\.(cpp|cc|cxx)$")
+            get_filename_component(absolute_source "${source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+            string(APPEND sources "${absolute_source}\n")
+        endif()
+    endforeach()
+    file(GENERATE OUTPUT "${codegen_dir}/${NAME}.sources" CONTENT "${sources}")
+    file(GENERATE OUTPUT "${codegen_dir}/${NAME}.arguments" CONTENT "-I$<JOIN:$<TARGET_PROPERTY:${NAME},INCLUDE_DIRECTORIES>,\n-I>\n-D$<JOIN:$<TARGET_PROPERTY:${NAME},COMPILE_DEFINITIONS>,\n-D>\n")
+    if(SDK_GENERATE_LUA)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_custom_target(${NAME}-lua ALL
+            COMMAND "${Python3_EXECUTABLE}" "${sdk_tools}/generate_lua.py"
+                --target "${NAME}" --sources "${codegen_dir}/${NAME}.sources"
+                --arguments "${codegen_dir}/${NAME}.arguments"
+                --metadata "${CMAKE_CURRENT_SOURCE_DIR}/lua-api.json" --output "${codegen_dir}"
+            DEPENDS ${NAME}
+            VERBATIM COMMENT "Generating ${NAME} Lua signatures")
+    endif()
 endfunction()
