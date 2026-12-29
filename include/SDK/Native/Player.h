@@ -24,7 +24,7 @@ typedef struct PlayerAPI
 
     bool (*GetCameraFrontVector)(int playerId, float* outX, float* outY, float* outZ);
 
-    bool (*GetWorldBounds)(int playerId, float* outXMax, float* outYMax, float* outXMin, float* outYMin);
+    bool (*GetWorldBounds)(int playerId, float* outMaxX, float* outMinX, float* outMaxY, float* outMinY);
 
     bool (*GetKeys)(int playerId, int* outKeys, int* outUpDown, int* outLeftRight);
 
@@ -170,7 +170,7 @@ typedef struct PlayerAPI
 
     bool (*DisableRaceCheckpoint)(int playerId);
 
-    bool (*SetWorldBounds)(int playerId, float xMax, float yMax, float xMin, float yMin);
+    bool (*SetWorldBounds)(int playerId, float maxX, float minX, float maxY, float minY);
 
     bool (*ClearWorldBounds)(int playerId);
 
